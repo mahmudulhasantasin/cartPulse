@@ -1,7 +1,7 @@
 import { CartPulseAPI } from './api.js';
 import { CartPulseUI } from './ui.js';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
 const state = {
   search: '',
