@@ -298,16 +298,16 @@ export const CartPulseUI = (() => {
       </header>
       <div class="promo-ticker" aria-label="Storefront highlights">
         <div class="promo-ticker-track">
-          <span>ATOMIC STOCK RESERVATION</span><span>&bull;</span>
-          <span>USE PROMO: WELCOME10 (10% OFF)</span><span>&bull;</span>
-          <span>// JAVA SPRING BOOT + MYSQL</span><span>&bull;</span>
-          <span>5-STEP ORDER TRACKING</span><span>&bull;</span>
-          <span>VERIFIED BUYER REVIEWS</span><span>&bull;</span>
-          <span>ATOMIC STOCK RESERVATION</span><span>&bull;</span>
-          <span>USE PROMO: WELCOME10 (10% OFF)</span><span>&bull;</span>
-          <span>// JAVA SPRING BOOT + MYSQL</span><span>&bull;</span>
-          <span>5-STEP ORDER TRACKING</span><span>&bull;</span>
-          <span>VERIFIED BUYER REVIEWS</span><span>&bull;</span>
+          <span>USE PROMO: WELCOME10 FOR 10% OFF</span><span>&bull;</span>
+          <span>FREE EXPRESS SHIPPING ON ORDERS OVER $50</span><span>&bull;</span>
+          <span>100% GENUINE &amp; VERIFIED PRODUCTS</span><span>&bull;</span>
+          <span>EASY 30-DAY HASSLE-FREE RETURNS</span><span>&bull;</span>
+          <span>24/7 DEDICATED CUSTOMER SUPPORT</span><span>&bull;</span>
+          <span>USE PROMO: WELCOME10 FOR 10% OFF</span><span>&bull;</span>
+          <span>FREE EXPRESS SHIPPING ON ORDERS OVER $50</span><span>&bull;</span>
+          <span>100% GENUINE &amp; VERIFIED PRODUCTS</span><span>&bull;</span>
+          <span>EASY 30-DAY HASSLE-FREE RETURNS</span><span>&bull;</span>
+          <span>24/7 DEDICATED CUSTOMER SUPPORT</span><span>&bull;</span>
         </div>
       </div>
       <div class="mobile-drawer" id="mobile-drawer">
