@@ -1,12 +1,6 @@
 package com.cartpulse.model;
-
 import java.util.EnumSet;
 import java.util.Set;
-
-/**
- * Order lifecycle state machine.
- * Enforces valid forward fulfillment transitions and safe pre-shipment cancellation.
- */
 public enum OrderStatus {
     PENDING,
     CONFIRMED,
@@ -14,7 +8,6 @@ public enum OrderStatus {
     SHIPPED,
     DELIVERED,
     CANCELLED;
-
     public boolean canTransitionTo(OrderStatus next) {
         return switch (this) {
             case PENDING -> next == CONFIRMED || next == CANCELLED;
@@ -24,11 +17,9 @@ public enum OrderStatus {
             case DELIVERED, CANCELLED -> false;
         };
     }
-
     public boolean isCancellable() {
         return this == PENDING || this == CONFIRMED;
     }
-
     public Set<OrderStatus> allowedSellerNextStatuses() {
         return switch (this) {
             case PENDING -> EnumSet.of(CONFIRMED);

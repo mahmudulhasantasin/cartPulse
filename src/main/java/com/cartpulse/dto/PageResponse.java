@@ -1,12 +1,6 @@
 package com.cartpulse.dto;
-
 import org.springframework.data.domain.Page;
-
 import java.util.List;
-
-/**
- * Generic pagination DTO demonstrating Java Generics and stable JSON serialization.
- */
 public record PageResponse<T>(
         List<T> content,
         long totalElements,

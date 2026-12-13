@@ -27,6 +27,8 @@ export function setAuthToken(token) {
   }
 }
 
+const normalizeProduct = (p) => p && typeof p === 'object' ? { ...p, categoryName: p.categoryName || p.category?.name || '', sellerName: p.sellerName || p.seller?.fullName || '', categoryId: p.category?.id ?? p.categoryId, sellerId: p.seller?.id ?? p.sellerId } : p;
+const normalizeOrder = (o) => o && typeof o === 'object' ? { ...o, sellerName: o.sellerName || o.seller?.fullName || '', customerName: o.customerName || o.customer?.fullName || '', items: (o.items || []).map((i) => ({ ...i, productName: i.productName || i.productNameSnapshot || i.product?.name || '', unitPrice: i.unitPrice ?? i.unitPriceSnapshot ?? i.product?.price ?? 0 })) } : o;
 async function request(path, options = {}) {
   const token = getAuthToken();
   const headers = {
@@ -111,9 +113,9 @@ export const CartPulseAPI = {
           qs.set(k, String(v));
         }
       });
-      return request(`/api/products?${qs.toString()}`);
+      return request(`/api/products?${qs.toString()}`).then((d) => ({ ...d, content: (d.content || []).map(normalizeProduct) }));
     },
-    product: (id) => request(`/api/products/${id}`)
+    product: (id) => request(`/api/products/${id}`).then(normalizeProduct)
   },
   reviews: {
     list: (productId) => request(`/api/products/${productId}/reviews`),
@@ -128,21 +130,21 @@ export const CartPulseAPI = {
     previewPromo: (code) => request(`/api/cart/promo-preview?code=${encodeURIComponent(code)}`)
   },
   orders: {
-    myOrders: () => request('/api/orders'),
-    checkout: (payload) => request('/api/orders/checkout', { method: 'POST', body: payload }),
-    cancel: (orderId) => request(`/api/orders/${orderId}/cancel`, { method: 'POST' })
+    myOrders: () => request('/api/orders').then((l) => (l || []).map(normalizeOrder)),
+    checkout: (payload) => request('/api/orders/checkout', { method: 'POST', body: payload }).then((l) => (l || []).map(normalizeOrder)),
+    cancel: (orderId) => request(`/api/orders/${orderId}/cancel`, { method: 'POST' }).then(normalizeOrder)
   },
   seller: {
     analytics: () => request('/api/seller/analytics'),
-    products: () => request('/api/seller/products'),
+    products: () => request('/api/seller/products').then((l) => (l || []).map(normalizeProduct)),
     lowStock: () => request('/api/seller/products/low-stock'),
-    createProduct: (payload) => request('/api/seller/products', { method: 'POST', body: payload }),
-    updateProduct: (id, payload) => request(`/api/seller/products/${id}`, { method: 'PUT', body: payload }),
+    createProduct: (payload) => request('/api/seller/products', { method: 'POST', body: payload }).then(normalizeProduct),
+    updateProduct: (id, payload) => request(`/api/seller/products/${id}`, { method: 'PUT', body: payload }).then(normalizeProduct),
     restock: (id, amount) => request(`/api/seller/products/${id}/restock`, { method: 'POST', body: { amount } }),
     toggleProduct: (id) => request(`/api/seller/products/${id}/toggle`, { method: 'PATCH' }),
     inventoryLogs: (id) => request(`/api/seller/products/${id}/inventory-logs`),
-    orders: () => request('/api/seller/orders'),
-    updateOrderStatus: (id, status) => request(`/api/seller/orders/${id}/status`, { method: 'PATCH', body: { status } })
+    orders: () => request('/api/seller/orders').then((l) => (l || []).map(normalizeOrder)),
+    updateOrderStatus: (id, status) => request(`/api/seller/orders/${id}/status`, { method: 'PATCH', body: { status } }).then(normalizeOrder)
   },
   admin: {
     analytics: () => request('/api/admin/analytics'),

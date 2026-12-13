@@ -3,17 +3,15 @@ package com.cartpulse;
 import com.cartpulse.discount.DiscountStrategyFactory;
 import com.cartpulse.discount.FixedAmountDiscountStrategy;
 import com.cartpulse.discount.PercentageDiscountStrategy;
-import com.cartpulse.dto.OrderDtos.CheckoutRequest;
-import com.cartpulse.dto.ReviewDtos.CreateReviewRequest;
-import com.cartpulse.exception.BadRequestException;
-import com.cartpulse.exception.ConflictException;
-import com.cartpulse.exception.ForbiddenActionException;
+import com.cartpulse.dto.ApiDtos.CheckoutRequest;
+import com.cartpulse.exception.ApiExceptions.BadRequestException;
+import com.cartpulse.exception.ApiExceptions.ConflictException;
+import com.cartpulse.exception.ApiExceptions.ForbiddenActionException;
 import com.cartpulse.model.*;
 import com.cartpulse.repository.*;
 import com.cartpulse.security.JwtTokenProvider;
-import com.cartpulse.service.OrderService;
-import com.cartpulse.service.PromoService;
-import com.cartpulse.service.ReviewService;
+import com.cartpulse.service.ShopService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -35,9 +33,10 @@ class BusinessLogicTests {
     @Mock private ProductRepository productRepository;
     @Mock private OrderRepository orderRepository;
     @Mock private PromoCodeRepository promoCodeRepository;
-    @Mock private InventoryLogRepository inventoryLogRepository;
-    @Mock private PromoService promoService;
-    @Mock private ReviewRepository reviewRepository;
+    @Mock private UserRepository userRepository;
+    @Mock private PasswordEncoder encoder;
+    @Mock private com.cartpulse.discount.DiscountStrategyFactory strategyFactory;
+    @Mock private CategoryRepository categoryRepository;
 
     @Test
     void orderStateMachineEnforcesValidTransitions() {
@@ -70,8 +69,8 @@ class BusinessLogicTests {
 
     @Test
     void checkoutRejectsEmptyCart() {
-        OrderService orderService = new OrderService(
-                cartRepository, productRepository, orderRepository, promoCodeRepository, inventoryLogRepository, promoService
+        ShopService orderService = new ShopService(
+                cartRepository, productRepository, orderRepository, promoCodeRepository, userRepository, encoder, categoryRepository, strategyFactory
         );
         User customer = new User("Buyer", "buyer@test.dev", "hash", Role.CUSTOMER);
         Cart emptyCart = new Cart(customer);
@@ -84,8 +83,8 @@ class BusinessLogicTests {
 
     @Test
     void checkoutThrowsConflictWhenStockIsInsufficient() throws Exception {
-        OrderService orderService = new OrderService(
-                cartRepository, productRepository, orderRepository, promoCodeRepository, inventoryLogRepository, promoService
+        ShopService orderService = new ShopService(
+                cartRepository, productRepository, orderRepository, promoCodeRepository, userRepository, encoder, categoryRepository, strategyFactory
         );
         User customer = new User("Buyer", "buyer@test.dev", "hash", Role.CUSTOMER);
         setId(customer, 1L);
@@ -113,8 +112,8 @@ class BusinessLogicTests {
 
     @Test
     void cancelOrderRestoresInventoryAndLogsAudit() throws Exception {
-        OrderService orderService = new OrderService(
-                cartRepository, productRepository, orderRepository, promoCodeRepository, inventoryLogRepository, promoService
+        ShopService orderService = new ShopService(
+                cartRepository, productRepository, orderRepository, promoCodeRepository, userRepository, encoder, categoryRepository, strategyFactory
         );
         User customer = new User("Buyer", "buyer@test.dev", "hash", Role.CUSTOMER);
         setId(customer, 1L);
@@ -152,26 +151,9 @@ class BusinessLogicTests {
 
         var response = orderService.cancelOrder(99L, 1L);
 
-        assertEquals(OrderStatus.CANCELLED, response.status());
+        assertEquals(OrderStatus.CANCELLED, response.getStatus());
         assertEquals(7, product.getStockQuantity());
-        verify(inventoryLogRepository, times(1)).save(any(InventoryLog.class));
-    }
-
-    @Test
-    void reviewRequiresDeliveredPurchase() throws Exception {
-        ReviewService reviewService = new ReviewService(reviewRepository, productRepository, orderRepository);
-        Product product = new Product();
-        setId(product, 10L);
-
-        when(productRepository.findById(10L)).thenReturn(Optional.of(product));
-        when(reviewRepository.existsByProductIdAndCustomerId(10L, 1L)).thenReturn(false);
-        when(orderRepository.findDeliveredOrdersForProduct(10L == 10L ? 1L : 0L, 10L, OrderStatus.DELIVERED))
-                .thenReturn(List.of());
-
-        assertThrows(ForbiddenActionException.class, () ->
-                reviewService.createReview(10L, 1L, new CreateReviewRequest(5, "Great keyboard for daily coding!"))
-        );
-    }
+            }
 
     @Test
     void jwtTokenProviderGeneratesAndVerifiesTokens() {

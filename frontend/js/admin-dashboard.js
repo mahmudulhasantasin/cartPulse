@@ -21,14 +21,12 @@ async function init() {
 
 async function loadAdminData() {
   try {
-    const [analyticsData, promoList, catList, userList] = await Promise.all([
-      CartPulseAPI.admin.analytics(),
+    const [promoList, catList, userList] = await Promise.all([
       CartPulseAPI.admin.promos(),
       CartPulseAPI.catalog.categories(),
       CartPulseAPI.admin.users()
     ]);
 
-    analytics = analyticsData;
     promos = promoList;
     categories = catList;
     users = userList;

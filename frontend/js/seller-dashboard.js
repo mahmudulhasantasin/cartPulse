@@ -31,18 +31,15 @@ async function init() {
 
 async function loadDashboardData() {
   try {
-    const [cats, analyticsData, products, lowStock, orders] = await Promise.all([
+    const [cats, products, orders] = await Promise.all([
       CartPulseAPI.catalog.categories(),
-      CartPulseAPI.seller.analytics(),
       CartPulseAPI.seller.products(),
-      CartPulseAPI.seller.lowStock(),
       CartPulseAPI.seller.orders()
     ]);
 
     categories = cats;
-    analytics = analyticsData;
     sellerProducts = products;
-    lowStockProducts = lowStock;
+    lowStockProducts = products.filter((p) => p.stockQuantity <= p.lowStockThreshold);
     sellerOrders = orders;
 
     populateCategoryOptions();
@@ -83,6 +80,11 @@ function renderAll() {
     document.getElementById('kpi-orders').textContent = analytics.totalOrders;
     document.getElementById('kpi-products').textContent = analytics.activeProducts;
     document.getElementById('kpi-lowstock').textContent = analytics.lowStockCount;
+  } else {
+    document.getElementById('kpi-revenue').textContent = CartPulseUI.formatCurrency(sellerOrders.reduce((s, o) => s + Number(o.totalAmount || 0), 0));
+    document.getElementById('kpi-orders').textContent = sellerOrders.length;
+    document.getElementById('kpi-products').textContent = sellerProducts.filter((p) => p.active).length;
+    document.getElementById('kpi-lowstock').textContent = lowStockProducts.length;
   }
 
   renderLowStockTable();
@@ -105,7 +107,7 @@ function renderLowStockTable() {
         <td class="tabular-nums">${CartPulseUI.getStockBadge(p.stockQuantity, p.lowStockThreshold)}</td>
         <td class="tabular-nums">${p.lowStockThreshold}</td>
         <td>
-          <button type="button" class="btn btn-secondary btn-sm" data-restock="${p.id}">+10 Restock</button>
+          <span class="text-muted">—</span>
         </td>
       </tr>`
     )
@@ -149,7 +151,7 @@ function renderProductsTable() {
         <td class="flex-gap">
           <button type="button" class="btn btn-secondary btn-sm" data-edit="${p.id}">Edit</button>
           <button type="button" class="btn btn-ghost btn-sm" data-logs="${p.id}">Logs</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-toggle="${p.id}">${p.active ? 'Deactivate' : 'Activate'}</button>
+          <span class="text-muted">${p.active ? 'Active' : 'Inactive'}</span>
         </td>
       </tr>`
     )

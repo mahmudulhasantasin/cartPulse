@@ -25,7 +25,7 @@ function redirectByRole(role) {
   if (role === 'SELLER') {
     window.location.href = 'seller-dashboard.html';
   } else if (role === 'ADMIN') {
-    window.location.href = 'admin-dashboard.html';
+    window.location.href = 'index.html';
   } else {
     window.location.href = 'index.html';
   }

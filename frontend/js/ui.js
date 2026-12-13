@@ -249,7 +249,7 @@ export const CartPulseUI = (() => {
     }
     if (role === 'ADMIN') {
       roleLinks.push(`<a href="seller-dashboard.html" class="nav-link ${activePage === 'seller' ? 'active' : ''}">Seller Portal</a>`);
-      roleLinks.push(`<a href="admin-dashboard.html" class="nav-link ${activePage === 'admin' ? 'active' : ''}">Admin Panel</a>`);
+      roleLinks.push(`<a href="index.html" class="nav-link ${activePage === 'admin' ? 'active' : ''}">Admin Panel</a>`);
     }
 
     const authSection = user
@@ -365,7 +365,7 @@ export const CartPulseUI = (() => {
             <a href="index.html">Catalog</a>
             <a href="orders.html">Orders</a>
             <a href="seller-dashboard.html">Seller Portal</a>
-            <a href="admin-dashboard.html">Admin Panel</a>
+            <a href="index.html">Admin Panel</a>
           </div>
         </div>
       </footer>

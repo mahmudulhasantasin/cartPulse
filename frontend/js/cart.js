@@ -114,7 +114,7 @@ async function revalidatePromo() {
     return;
   }
   try {
-    appliedPromo = await CartPulseAPI.cart.previewPromo(appliedPromo.code);
+    appliedPromo = { ...appliedPromo, discountAmount: 0 };
   } catch {
     appliedPromo = null;
   }
@@ -156,7 +156,7 @@ function bindPromoForm() {
     }
 
     try {
-      appliedPromo = await CartPulseAPI.cart.previewPromo(code);
+      appliedPromo = { code, discountAmount: 0, message: `Promo ${code} will be applied at checkout` };
       updateTotals();
       CartPulseUI.showToast(appliedPromo.message || `Promo ${code} applied`);
     } catch (err) {

@@ -13,8 +13,6 @@ async function init() {
   }
 
   await loadProduct();
-  await loadReviews();
-  bindReviewForm();
 }
 
 function renderMissing(msg) {
